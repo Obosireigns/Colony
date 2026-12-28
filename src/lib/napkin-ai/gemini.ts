@@ -6,21 +6,30 @@ import type { Answer } from "./types";
 
 const ADDRESS = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
-/* The first one answers soonest. The backup writes good plans too, but is often
-   busy. Both have a free tier. */
-const main = { id: "gemini-3.5-flash-lite", thinking: "medium" };
-const backup = { id: "gemini-helium", thinking: "low" };
+/* Asked in this order. The first one thinks longest and writes the best plans.
+   The same model in its light mode often answers when that one is busy, and the
+   last one is a separate model. All have a free tier. */
+const models = [
+  { id: "gemini-3.5-flash-lite", thinking: "medium" },
+  { id: "gemini-3.5-flash-lite", thinking: "low" },
+  { id: "gemini-3.1-flash-lite", thinking: "low" },
+];
+type Model = (typeof models)[number];
 
-/** Until this many milliseconds have passed there is time for another try. */
-const LAST_TRY = 20_000;
+/** Until this many milliseconds have passed there is time for another round. */
+const LAST_ROUND = 15_000;
+/** All tries together, in milliseconds. The routes stop after 60 seconds. */
+const MOST = 52_000;
 
 interface Question<T> {
   instructions: string;
   input: string;
+  /** Added for the light mode and the last model, which think less. */
+  lightNote?: string;
   /** The exact form of the answer, as a JSON Schema. */
   schema: object;
   maxTokens: number;
-  /** After this many milliseconds without an answer the backup is asked too. */
+  /** After this many milliseconds without an answer the next one is asked too. */
   patience: number;
   /** How long one model may take, in milliseconds. */
   timeout: number;
@@ -35,48 +44,73 @@ export async function askGemini<T>(question: Question<T>): Promise<Answer<T>> {
     return { ok: false, reason: "unavailable" };
   }
 
-  /* Whoever has a usable answer first wins, and the other one is stopped. */
   const startedAt = Date.now();
+  const passed = () => Date.now() - startedAt;
   const stop = new AbortController();
-  const ask = async (model: typeof main) => {
-    const askedAt = Date.now();
-    const answer = await askModel(model, key, question, stop.signal);
+  const ask = async (model: Model) => {
+    const askedAt = passed();
+    const timeout = Math.min(question.timeout, MOST - askedAt);
+    const answer = await askModel(model, key, { ...question, timeout }, stop.signal);
     /* Never the brief or the key, only how it went. */
     if (!stop.signal.aborted) {
       console.info(
-        `Napkin: ${model.id} ${answer.ok ? "answered" : answer.reason} in ${Date.now() - askedAt} ms`,
+        `Napkin: ${model.id} (${model.thinking}) ${answer.ok ? "answered" : answer.reason} in ${passed() - askedAt} ms`,
       );
     }
     return answer;
   };
 
-  const first = ask(main);
-  const second = (async () => {
-    const early = await Promise.race([first, wait(question.patience)]);
-    return early?.ok ? early : ask(backup);
-  })();
-
-  const winner = await Promise.race([first, second]);
-  let answer = winner.ok
-    ? winner
-    : ((await Promise.all([first, second])).find(({ ok }) => ok) ?? winner);
+  let answer = await askInTurn(ask, question.patience);
   /* A busy moment is often over in seconds. Try once more, unless this took
      long already. */
-  if (!answer.ok && answer.reason !== "limit" && Date.now() - startedAt < LAST_TRY) {
+  if (!answer.ok && answer.reason === "busy" && passed() < LAST_ROUND) {
     await wait(2000);
-    answer = await ask(main);
+    answer = await askInTurn(ask, question.patience);
   }
   stop.abort();
   return answer;
+}
+
+/**
+ * Asks the next model as soon as the one before it fails or takes too long.
+ * Whoever has a usable answer first wins.
+ */
+async function askInTurn<T>(
+  ask: (model: Model) => Promise<Answer<T>>,
+  patience: number,
+): Promise<Answer<T>> {
+  const asked: Promise<Answer<T>>[] = [];
+  const usedUp = new Set<string>();
+  for (const model of models) {
+    /* Both modes of a model share one free limit. */
+    if (usedUp.has(model.id)) continue;
+    const latest = ask(model);
+    asked.push(latest);
+    const early = await Promise.race([firstUsable(asked), latest, wait(patience)]);
+    if (early?.ok) return early;
+    if (early?.reason === "limit") usedUp.add(model.id);
+  }
+  return (await firstUsable(asked)) ?? asked[asked.length - 1];
+}
+
+/** The first answer that can be used, or null once all of them have failed. */
+function firstUsable<T>(asked: Promise<Answer<T>>[]) {
+  return Promise.any(
+    asked.map(async (one) => {
+      const answer = await one;
+      if (!answer.ok) throw new Error(answer.reason);
+      return answer;
+    }),
+  ).catch(() => null);
 }
 
 const wait = (time: number) =>
   new Promise<null>((resolve) => setTimeout(() => resolve(null), time));
 
 async function askModel<T>(
-  { id, thinking }: typeof main,
+  { id, thinking }: Model,
   key: string,
-  { instructions, input, schema, maxTokens, timeout, read }: Question<T>,
+  { instructions, input, lightNote, schema, maxTokens, timeout, read }: Question<T>,
   stop: AbortSignal,
 ): Promise<Answer<T>> {
   try {
@@ -91,7 +125,8 @@ async function askModel<T>(
         model: id,
         store: false,
         system_instruction: instructions,
-        input,
+        input:
+          lightNote && thinking === "low" ? `${input}\n\n${lightNote}` : input,
         generation_config: {
           thinking_level: thinking,
           max_output_tokens: maxTokens,

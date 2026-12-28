@@ -95,6 +95,11 @@ export function writePlan(request: PlanRequest) {
   return askGemini<WrittenPlan>({
     instructions,
     input: input.filter(Boolean).join("\n\n"),
+    /* Without this they write only the few tasks the form asks for. */
+    lightNote:
+      depth === "thorough" && days >= 10
+        ? "Give every milestone 2 phases, so there are 6 phases with 3 or 4 tasks each."
+        : undefined,
     schema: schemaFor(deliverables, depth),
     maxTokens: 16_000,
     patience: 12_000,
