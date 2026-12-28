@@ -1,0 +1,181 @@
+/*
+ * How each heading on the home page comes in, once, when it scrolls into view.
+ * src/components/marketing/Entrance.tsx sets data-state: "waiting" below the
+ * screen, then "shown". Without it (no scripts, reduced motion) the text is
+ * simply there.
+ */
+[data-entrance][data-state="waiting"] {
+  & h2,
+  & [data-entrance-text] {
+    opacity: 0;
+  }
+}
+
+[data-entrance][data-state="shown"] {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  & [data-entrance-text] {
+    animation: enter-up 0.6s ease-out var(--text-delay, 0.45s) backwards;
+  }
+
+  /* Everyone is already a project manager: word after word, like a thought. */
+  &[data-entrance="words"] [data-word] {
+    animation: enter-up 0.5s ease-out calc(var(--index) * 0.045s) backwards;
+  }
+
+  /* Every operating surface: up from behind an edge. */
+  &[data-entrance="rise"] {
+    & [data-word] {
+      clip-path: inset(-0.1em -0.1em -0.16em);
+    }
+
+    & [data-word] > span {
+      animation: enter-rise 0.8s var(--ease) calc(var(--index) * 0.08s)
+        backwards;
+    }
+  }
+
+  /* Ideas into finished work: from unlit to lit. */
+  &[data-entrance="fill"] {
+    --text-delay: 0.8s;
+
+    & h2 {
+      animation: enter-fade 0.3s ease-out backwards;
+    }
+
+    & [data-word] {
+      animation: enter-fill 0.45s ease-out calc(var(--index) * 0.1s) backwards;
+    }
+  }
+
+  /* AI in action: typed, with the cursor from the first screen. */
+  &[data-entrance="type"] {
+    --text-delay: 1s;
+
+    & [data-letter] {
+      position: relative;
+      animation: enter-fade 0.01s linear calc(var(--index) * 0.028s) backwards;
+    }
+
+    & [data-letter]::after {
+      content: "";
+      position: absolute;
+      top: 0.16em;
+      bottom: 0.1em;
+      left: calc(100% + 0.06em);
+      width: 0.05em;
+      background: var(--color-primary-400);
+      opacity: 0;
+      animation: enter-caret 0.028s step-end calc(var(--index) * 0.028s);
+    }
+
+    /* It blinks twice at the end, then it is gone. */
+    & [data-letter="last"]::after {
+      animation: enter-caret 0.5s step-end calc(var(--index) * 0.028s) 3;
+    }
+  }
+
+  /* Take Colony with you: it travels in from the side. */
+  &[data-entrance="travel"] [data-word] {
+    animation: enter-travel 0.9s var(--ease) calc(var(--index) * 0.09s)
+      backwards;
+  }
+
+  /* Small teams: the words start apart and come together. */
+  &[data-entrance="gather"] [data-word] {
+    animation: enter-gather 0.9s var(--ease) backwards;
+  }
+
+  /* Every team size: small to large. */
+  &[data-entrance="grow"] [data-word] {
+    transform-origin: 50% 85%;
+    animation: enter-grow 0.7s var(--ease) calc(var(--index) * 0.09s) backwards;
+  }
+
+  /* Questions: folds open like the answers below it. */
+  &[data-entrance="unfold"] [data-word] {
+    transform-origin: 50% 0;
+    animation: enter-unfold 0.7s var(--ease) calc(var(--index) * 0.12s)
+      backwards;
+  }
+
+  /* The last heading comes in like the first word, COLONY. */
+  &[data-entrance="letters"] {
+    --text-delay: 0.7s;
+
+    & [data-letter] {
+      display: inline-block;
+      animation: enter-letter 0.8s var(--ease) calc(var(--index) * 0.022s)
+        backwards;
+    }
+  }
+}
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes enter-rise {
+  from {
+    translate: 0 125%;
+  }
+}
+
+@keyframes enter-fill {
+  from {
+    opacity: 0.2;
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes enter-caret {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0;
+  }
+}
+
+@keyframes enter-travel {
+  from {
+    opacity: 0;
+    translate: 1.8em 0;
+  }
+}
+
+@keyframes enter-gather {
+  from {
+    opacity: 0;
+    translate: calc(var(--from-centre) * 0.32em) 0;
+  }
+}
+
+@keyframes enter-grow {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+@keyframes enter-unfold {
+  from {
+    opacity: 0;
+    transform: perspective(6em) rotateX(-85deg);
+  }
+}
+
+@keyframes enter-letter {
+  from {
+    opacity: 0;
+    translate: 0 0.45em;
+  }
+}

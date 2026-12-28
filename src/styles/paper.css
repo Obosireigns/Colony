@@ -1,0 +1,44 @@
+/* The Napkin text box looks like a folded paper napkin: a fine grain, two soft
+   creases, and a dotted edge pressed into the paper. No new colours, only the
+   dark surfaces with a little light and shade. */
+@layer components {
+  .paper {
+    --crease: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+    --shade: color-mix(in srgb, var(--color-background) 45%, transparent);
+    position: relative;
+    isolation: isolate;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 1px), var(--shade) calc(50% - 1px) 50%, var(--crease) 50% calc(50% + 1px), transparent calc(50% + 1px)),
+      linear-gradient(transparent calc(50% - 1px), var(--shade) calc(50% - 1px) 50%, var(--crease) 50% calc(50% + 1px), transparent calc(50% + 1px)),
+      linear-gradient(115deg, var(--color-surface-2), var(--color-surface-1) 50%, var(--color-surface-2));
+  }
+
+  /* The grain. A small picture that repeats, so it costs next to nothing. */
+  .paper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0.07;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .94 0 0 0 0 .9 0 0 0 1.6 -.62'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  /* The pressed edge: two rows of small dots all the way round. The mask keeps
+     only the four sides of the pattern. */
+  .paper::after {
+    --side: linear-gradient(black 0 0);
+    content: "";
+    position: absolute;
+    inset: 0.375rem;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle, var(--color-border-strong) 1.2px, transparent 1.7px) 0 0 / 8px 8px round;
+    mask:
+      var(--side) top / 100% 16px no-repeat,
+      var(--side) bottom / 100% 16px no-repeat,
+      var(--side) left / 16px 100% no-repeat,
+      var(--side) right / 16px 100% no-repeat;
+  }
+}

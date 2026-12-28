@@ -1,0 +1,131 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/intro.css";
+@import "../styles/entrances.css";
+@import "../styles/paper.css";
+@import "../styles/gather.css";
+
+/* Wide and tall enough for the pinned card sections, with motion on. The same
+   condition is in src/lib/stack-query.ts. */
+@custom-variant stack (@media (min-width: 48rem) and (min-height: 35rem) and (prefers-reduced-motion: no-preference));
+
+/* The same pinned sections on a phone, fitted to a narrow screen. Shorter
+   phones get plain sections with scroll snap, see the end of this file. */
+@custom-variant deck (@media (max-width: 47.99rem) and (min-height: 38rem) and (orientation: portrait) and (prefers-reduced-motion: no-preference));
+
+/* Laptop screens: wide, but not tall. For tighter spacing in the app. */
+@custom-variant short (@media (min-width: 48rem) and (max-height: 59.99rem));
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-primary-400);
+    outline-offset: 2px;
+  }
+}
+
+/* The parts inside the browser's date field, which classes can't reach. */
+@layer components {
+  /* The calendar button is kept, but see-through and moved on top of our own
+     icon, so clicking the icon opens the calendar. */
+  .date-input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    left: 0.625rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  .date-input[data-empty]::-webkit-datetime-edit {
+    color: var(--color-text-secondary);
+  }
+
+  /* The part being typed in. Plain :focus has no effect here in Chrome. */
+  .date-input::-webkit-datetime-edit-day-field:focus-within,
+  .date-input::-webkit-datetime-edit-month-field:focus-within,
+  .date-input::-webkit-datetime-edit-year-field:focus-within {
+    background-color: var(--color-primary-400);
+    color: var(--color-text-on-brand);
+  }
+}
+
+/* Stop the page behind an open modal from scrolling. */
+@layer base {
+  html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  html:has(dialog[open][data-no-scrollbar]) {
+    scrollbar-gutter: auto;
+  }
+}
+
+/* Scroll bars: thin and dark, where the browser shows them at all. */
+@layer base {
+  * {
+    scrollbar-color: var(--color-border-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  html {
+    scrollbar-color: var(--color-border-strong) var(--color-background);
+  }
+}
+
+/* Section links glide to their section and stop clear of the fixed nav bar. */
+@layer base {
+  html {
+    scroll-padding-top: 7.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* A dragged card scrolls the page in many small steps. */
+    html:has([data-dragging]) {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Phones where section-steps.ts is not at work, because the screen is short or
+   3D is off: one swipe, one section, with the browser's own scroll snap. A
+   tall section still scrolls freely until its end. */
+@layer base {
+  @media (max-width: 47.99rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    html:has([data-orb-section]):not([data-steps]) {
+      scroll-snap-type: y mandatory;
+    }
+
+    [data-orb-section],
+    [data-stop],
+    [data-swipe-stop] {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      /* Up to the top of the screen, behind the nav bar. */
+      scroll-margin-top: -7.5rem;
+    }
+
+    @media (max-height: 37.99rem) {
+      /* The video stops just below the nav bar instead. */
+      [data-orb-section]:has([data-product-window]) {
+        scroll-margin-top: -6rem;
+      }
+
+      /* Each card gets its own stop, in the middle of the screen. */
+      [data-orb-section] :is([data-card], [data-step]) {
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
+      }
+    }
+
+    footer[data-swipe-stop] {
+      scroll-snap-align: end;
+    }
+  }
+}
