@@ -15,6 +15,7 @@ import {
   getAccount,
   PERSON_LENGTH,
   signIn,
+  signInAsDefault,
   signUp,
 } from "@/lib/account-store";
 import { cn } from "@/lib/cn";
@@ -83,6 +84,12 @@ export function AuthForm({ mode }: { mode: "signup" | "signin" }) {
     const email = emailRef.current?.value.trim() ?? "";
     const typed = passwordRef.current?.value ?? "";
     setPassword(typed);
+
+    /* Nothing typed at all: a ready account to look around in. */
+    if (!name && !email && !typed) {
+      signInAsDefault();
+      return "/signin/workspace";
+    }
 
     const found: Errors = {};
     if (isSignUp && !name) found.name = "Tell us your name.";

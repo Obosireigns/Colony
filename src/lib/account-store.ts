@@ -107,12 +107,37 @@ export async function signIn(
 ): Promise<"done" | "no-account" | "wrong-password"> {
   const account = findByEmail(email);
   if (!account) return "no-account";
+  if (account.id === defaultAccount.id) return "wrong-password";
   if ((await hashPassword(password, account.salt)) !== account.hash) {
     return "wrong-password";
   }
   store.set({ ...getAccounts(), signedInId: account.id });
   openStore.set(null);
   return "done";
+}
+
+/** For who only wants to look around. No password opens it: "-" is no hash. */
+const defaultAccount: Account = {
+  id: "default",
+  name: "Nadia Adair",
+  email: "nadia@example.com",
+  salt: "-",
+  hash: "-",
+  workspaces: [
+    { id: "lantern-house", name: "Lantern House" },
+    { id: "personal", name: "Personal Workspace" },
+  ],
+};
+
+/** Signs in to the default account, with whatever was done there before. */
+export function signInAsDefault() {
+  const { list } = getAccounts();
+  const isThere = list.some(({ id }) => id === defaultAccount.id);
+  store.set({
+    list: isThere ? list : [...list, defaultAccount],
+    signedInId: defaultAccount.id,
+  });
+  openStore.set(null);
 }
 
 export function signOut() {
