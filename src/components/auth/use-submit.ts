@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useAuthStage } from "./AuthStage";
 
-/** Any input continues: pressing the button only opens the next page. */
-export function useSubmit(href: string, onLeave?: () => void) {
+/** Does the work of a form, and then opens the next page. */
+export function useSubmit(onLeave?: () => void) {
   const { go } = useAuthStage();
   const [isBusy, setIsBusy] = useState(false);
   const leaveRef = useRef(onLeave);
@@ -20,11 +20,17 @@ export function useSubmit(href: string, onLeave?: () => void) {
     [],
   );
 
-  function handleSubmit(event: SyntheticEvent) {
+  /** "work" gives back the next page, or null to stay on this one. */
+  async function handleSubmit(
+    event: SyntheticEvent,
+    work: () => string | null | Promise<string | null>,
+  ) {
     event.preventDefault();
     if (isBusy) return;
     setIsBusy(true);
-    void go(href);
+    const href = await work();
+    if (href) await go(href);
+    else setIsBusy(false);
   }
 
   return { isBusy, handleSubmit };

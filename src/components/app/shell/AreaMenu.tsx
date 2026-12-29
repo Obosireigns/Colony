@@ -6,6 +6,9 @@ import { useEffect, useRef } from "react";
 import { CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { findArea } from "@/data/navigation";
+import { Avatar } from "@/components/ui/Avatar";
+import { openTopPanel } from "@/lib/top-panel-store";
+import { useAccount } from "@/lib/use-workspace";
 import { SubNav } from "./SubNav";
 import { WorkspacePill } from "./WorkspacePill";
 
@@ -17,6 +20,7 @@ import { WorkspacePill } from "./WorkspacePill";
 export function AreaMenu() {
   const pathname = usePathname();
   const area = findArea(pathname);
+  const account = useAccount();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const close = () => dialogRef.current?.close();
@@ -91,6 +95,19 @@ export function AreaMenu() {
             onNavigate={close}
             className="mt-5"
           />
+          {/* The rail has this on wider screens. */}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => {
+              close();
+              openTopPanel("account");
+            }}
+            className="type-base mx-4 mt-auto flex min-h-14 shrink-0 cursor-pointer items-center gap-3 rounded-lg px-1.5 text-left text-text-secondary transition-colors duration-200 ease-out hover:text-text-primary md:hidden"
+          >
+            <Avatar name={account?.name ?? ""} size="lg" decorative />
+            <span className="min-w-0 truncate">{account?.name}</span>
+          </button>
         </div>
       </dialog>
     </div>

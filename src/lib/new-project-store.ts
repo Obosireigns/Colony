@@ -1,3 +1,4 @@
+import { workspaceScope } from "./account-store";
 import { createTabStore } from "./tab-store";
 
 /**
@@ -7,6 +8,7 @@ import { createTabStore } from "./tab-store";
 export const newProjectStore = createTabStore<"gathering" | "ready">(
   "colony-new-project",
   {
+    scope: workspaceScope,
     read: (stored) =>
       stored === "gathering" || stored === "ready" ? stored : null,
   },

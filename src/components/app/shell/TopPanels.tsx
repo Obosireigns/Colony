@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { markAppOpened } from "@/lib/account-store";
 import { cn } from "@/lib/cn";
 import {
   closeTopPanel,
@@ -14,14 +15,16 @@ import {
   useTopPanel,
   type TopPanelName,
 } from "@/lib/top-panel-store";
+import { AccountPanel } from "./AccountPanel";
 import { NotificationsPanel } from "./NotificationsPanel";
 import { SearchPanel } from "./SearchPanel";
 
-/** Search and notifications: one of each for the whole app. */
+/** Search, notifications and the account: one of each for the whole app. */
 export function TopPanels() {
   const { open, visit } = useTopPanel();
 
   useEffect(() => {
+    markAppOpened();
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key.toLowerCase() !== "k" || event.altKey || event.shiftKey) return;
       if (!event.ctrlKey && !event.metaKey) return;
@@ -56,6 +59,14 @@ export function TopPanels() {
         className="mx-auto max-w-[440px] md:mt-28 md:mr-10"
       >
         {(titleId) => <NotificationsPanel titleId={titleId} />}
+      </TopPanel>
+      <TopPanel
+        name="account"
+        open={open}
+        visit={visit}
+        className="mx-auto max-w-[440px] md:mt-24"
+      >
+        {(titleId) => <AccountPanel titleId={titleId} />}
       </TopPanel>
     </>
   );

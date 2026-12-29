@@ -166,10 +166,14 @@ export function BriefStep({
             </div>
           </div>
         </form>
+        <p className="type-sm mt-3 text-center text-balance text-text-secondary">
+          Your brief and answers go to Google’s Gemini to write the plan, so leave
+          private details out.
+        </p>
 
         <ul
           aria-label="Start from a project type"
-          className="mt-7.5 flex flex-wrap justify-center gap-2.5"
+          className="mt-6 flex flex-wrap justify-center gap-2.5"
         >
           {plans.map(({ id: planId, label, icon, brief: readyBrief }) => (
             <li key={planId}>

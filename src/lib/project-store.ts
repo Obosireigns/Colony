@@ -15,11 +15,14 @@ import {
 import { findPlan } from "@/data/plans";
 import { findMember, roles } from "@/data/team";
 import { assignByRole, buildProject, withPhaseDates } from "./build-project";
+import { hasWorkspace, workspaceScope } from "./account-store";
 import { createTabStore } from "./tab-store";
 import { addDays, toDateValue, workingDays } from "./work-dates";
 
 /* The project made in Napkin, or a changed sample. */
 const store = createTabStore<Project>("colony-project-v1", {
+  scope: workspaceScope,
+  isKept: hasWorkspace,
   read: (stored) => (isProject(stored) ? stored : null),
 });
 let sample: { project: Project; madeOn: string } | undefined;

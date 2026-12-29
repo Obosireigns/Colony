@@ -59,7 +59,7 @@ export const BoardCard = memo(function BoardCard({
             isDone ? doneText : "text-text-secondary",
           )}
         >
-          Description: {task.description}
+          {task.description}
         </p>
       )}
       <div className="mt-5 flex min-h-12 items-center justify-between gap-2 border-t border-surface-3 pt-3">

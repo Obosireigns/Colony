@@ -9,11 +9,6 @@ export default function CreateWorkspacePage() {
     <AuthCard
       title="Create your workspace"
       text="One place for your projects, your team and your clients."
-      footer={{
-        question: "Already have a workspace?",
-        link: "Sign in",
-        href: "/signin",
-      }}
     >
       <WorkspaceForm />
     </AuthCard>

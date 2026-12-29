@@ -1,12 +1,13 @@
 "use client";
 
 import { Avatar } from "@/components/ui/Avatar";
+import { useWorkspace } from "@/lib/use-workspace";
 import { cn } from "@/lib/cn";
-import { useWorkspaceName } from "@/lib/workspace-store";
 
-/** Which workspace this is: the one picked after signing in. */
+/** Which workspace this is. It keeps its place until the browser knows. */
 export function WorkspacePill({ className }: { className?: string }) {
-  const name = useWorkspaceName();
+  const workspace = useWorkspace();
+  const name = workspace?.name ?? "";
   return (
     <p
       className={cn(
@@ -14,7 +15,7 @@ export function WorkspacePill({ className }: { className?: string }) {
         className,
       )}
     >
-      <Avatar name={name} size="lg" decorative />
+      <Avatar name={name} src={workspace?.logo} size="lg" decorative />
       {/* A longer name is smaller, so more of it fits. */}
       <span className={cn("truncate", name.length > 14 && "type-sm")}>
         {name}

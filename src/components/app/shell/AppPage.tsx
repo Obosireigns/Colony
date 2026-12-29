@@ -31,7 +31,7 @@ export function AppPage({
             under the buttons. */}
         <div className="min-w-0 flex-1 max-md:order-last max-md:basis-full self-start md:pt-8 md:pb-3">
           <div className="flex items-baseline gap-3">
-            <h1 className="type-xl md:type-2xl">{title}</h1>
+            <h1 className="type-xl min-w-0 break-words md:type-2xl">{title}</h1>
             {titleAside}
           </div>
           {subtitle && (

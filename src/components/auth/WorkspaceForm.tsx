@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { UploadIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/Input";
-import { WORKSPACE_LENGTH, workspaceStore } from "@/lib/workspace-store";
+import { addWorkspace, getAccount, WORKSPACE_LENGTH } from "@/lib/account-store";
+import { smallPicture } from "@/lib/small-picture";
 import { SubmitButton } from "./SubmitButton";
 import { useSubmit } from "./use-submit";
 
@@ -15,27 +17,40 @@ interface Picture {
   url: string;
 }
 
-/** Name the workspace and give it a logo. Both can be left empty. */
+/** Name the workspace and, if you like, give it a logo. */
 export function WorkspaceForm() {
   /* Read when the form is sent, so a name that was typed before the page was
      ready counts too. */
+  const router = useRouter();
   const nameRef = useRef<HTMLInputElement>(null);
+  const [nameError, setNameError] = useState<string>();
   const [logo, setLogo] = useState<Picture | null>(null);
-  const { isBusy, handleSubmit } = useSubmit("/app/dashboard", () => {
+  const { isBusy, handleSubmit } = useSubmit(() => {
+    setNameError(undefined);
     if (nameRef.current) nameRef.current.value = "";
     setLogo(null);
   });
 
+  /* A workspace belongs to somebody. */
+  useEffect(() => {
+    if (!getAccount()) router.replace("/signin");
+  }, [router]);
+
+  async function work() {
+    const name = nameRef.current?.value.trim();
+    if (!name) {
+      setNameError("Give your workspace a name.");
+      nameRef.current?.focus();
+      return null;
+    }
+    addWorkspace(name, logo ? await smallPicture(logo.url) : undefined);
+    return "/app/dashboard";
+  }
+
   return (
     <form
       noValidate
-      onSubmit={(event) => {
-        /* Kept in this browser tab only, to show it in the app. */
-        if (!isBusy) {
-          workspaceStore.set(nameRef.current?.value.trim() || null);
-        }
-        handleSubmit(event);
-      }}
+      onSubmit={(event: FormEvent) => handleSubmit(event, work)}
       className="mt-4 flex flex-col gap-4"
     >
       <Input
@@ -44,6 +59,8 @@ export function WorkspaceForm() {
         autoComplete="off"
         maxLength={WORKSPACE_LENGTH}
         ref={nameRef}
+        error={nameError}
+        onChange={() => setNameError(undefined)}
       />
       <LogoPicker logo={logo} onChange={setLogo} />
       <SubmitButton

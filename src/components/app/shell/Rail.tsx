@@ -1,14 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { AppIcon, type AppIconName } from "@/components/app/icons";
 import { Avatar } from "@/components/ui/Avatar";
 import { LogoMark } from "@/components/ui/Logo";
-import { workspace } from "@/data/dashboard";
-import { currentUserId, findMember } from "@/data/team";
 import { areas, settingsItem, type NavArea } from "@/data/navigation";
+import { openTopPanel } from "@/lib/top-panel-store";
+import { useAccount } from "@/lib/use-workspace";
 import { cn } from "@/lib/cn";
 import { Unavailable } from "./Unavailable";
-
-const me = findMember(currentUserId);
 
 /** The main areas: a rail on the left, or a bar at the bottom on phones. */
 export function Rail({
@@ -18,6 +18,7 @@ export function Rail({
   pathname: string;
   currentArea?: NavArea;
 }) {
+  const account = useAccount();
   return (
     <div className="flex shrink-0 border-surface-3 bg-background max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:border-t max-md:pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:h-svh md:w-[101px] md:flex-col md:items-center md:overflow-y-auto md:[scrollbar-width:none] md:border-r md:pt-12 md:pb-12">
       <Link
@@ -72,14 +73,15 @@ export function Rail({
           </li>
         </ul>
       </nav>
-      <Unavailable className="mt-auto flex flex-col items-center gap-1.5 pt-6 max-md:hidden">
-        <Avatar
-          name={me?.name ?? workspace.owner}
-          size="lg"
-          decorative
-        />
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => openTopPanel("account")}
+        className="mx-2 mt-auto flex cursor-pointer flex-col items-center gap-1.5 rounded-lg px-2 pt-6 text-text-secondary transition-colors duration-200 ease-out hover:text-text-primary focus-visible:-outline-offset-2 max-md:hidden"
+      >
+        <Avatar name={account?.name ?? ""} size="lg" decorative />
         <span className="type-sm">Profile</span>
-      </Unavailable>
+      </button>
     </div>
   );
 }

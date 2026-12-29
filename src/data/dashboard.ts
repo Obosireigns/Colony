@@ -1,10 +1,12 @@
+/** The workspace in the pictures on the website. */
 export const workspace = { name: "Lantern House", owner: "Nadia" };
 
-/** What the user can pick after signing in. */
-export const myWorkspaces = [
-  { name: workspace.name, access: "Owner" },
-  { name: "Personal Workspace", access: "Owner" },
-];
+export interface Workspace {
+  id: string;
+  name: string;
+  /** A small picture, as text. Without one, the initials are shown. */
+  logo?: string;
+}
 
 export const priorities = ["High", "Medium", "Low"] as const;
 export type Priority = (typeof priorities)[number];

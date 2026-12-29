@@ -4,6 +4,7 @@ import { currentUserId } from "@/data/team";
 import { useCurrentProject } from "./project-store";
 import { byUrgency } from "./my-day";
 import { formatAgo } from "./project-text";
+import { hasWorkspace, workspaceScope } from "./account-store";
 import { createTabStore } from "./tab-store";
 import { useNow } from "./use-now";
 import { useToday } from "./use-today";
@@ -24,6 +25,8 @@ export interface Notice {
 
 /** The ids of what was opened or marked as read. */
 const readStore = createTabStore<string[]>("colony-notices-read", {
+  scope: workspaceScope,
+  isKept: hasWorkspace,
   read: (stored) =>
     Array.isArray(stored) && stored.every((id) => typeof id === "string")
       ? stored

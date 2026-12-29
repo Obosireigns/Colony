@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export type TopPanelName = "search" | "notifications";
+export type TopPanelName = "search" | "notifications" | "account";
 
 interface State {
   open: TopPanelName | null;

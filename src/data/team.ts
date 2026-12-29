@@ -1,3 +1,5 @@
+import { getAccount } from "@/lib/account-store";
+
 /* The people in the workspace. Napkin assigns by role, the project board shows
    who does what, and Team Pulse groups by department. */
 
@@ -27,7 +29,8 @@ export interface Member {
 /* Nobody is an Illustrator or an Accessibility Specialist, on purpose: tasks
    that need one stay unassigned until you choose somebody. */
 export const members: Member[] = [
-  { id: "nadia", name: "Nadia Adair", access: "Owner", role: "Product Designer", department: "Design" },
+  /* The user. In the app this is the name they signed up with. */
+  { id: "nadia", get name() { return getAccount()?.name ?? "Nadia Adair"; }, access: "Owner", role: "Product Designer", department: "Design" },
   { id: "felix", name: "Felix", access: "Admin", role: "Frontend Engineer", department: "Engineering" },
   { id: "marcus", name: "Marcus Ellingford", access: "Member", role: "Project Manager", department: "Operations" },
   { id: "rohan", name: "Rohan", access: "Member", role: "Marketing Lead", department: "Marketing" },

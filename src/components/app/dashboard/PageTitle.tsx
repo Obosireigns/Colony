@@ -1,6 +1,6 @@
 "use client";
 
-import { workspace } from "@/data/dashboard";
+import { currentUserId, findMember } from "@/data/team";
 import { cn } from "@/lib/cn";
 import { myDay, pendingText } from "@/lib/my-day";
 import { useCurrentProject } from "@/lib/project-store";
@@ -14,9 +14,12 @@ const appear =
 
 export function Greeting() {
   const greeting = useGreeting();
+  /* The name is only read once the browser knows the time of day, because the
+     server doesn't know who signed up. */
+  const name = greeting && findMember(currentUserId)?.name.split(" ")[0];
   return (
     <span className={cn(appear, !greeting && "opacity-0")}>
-      {greeting ?? "Welcome"}, {workspace.owner}
+      {name ? `${greeting}, ${name}` : "Welcome"}
     </span>
   );
 }

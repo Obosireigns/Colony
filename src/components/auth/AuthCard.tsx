@@ -11,7 +11,7 @@ interface AuthCardProps {
   title: string;
   text: string;
   /** The line under the form that leads to another one. */
-  footer: {
+  footer?: {
     question?: string;
     link: string;
     href: string;
@@ -54,22 +54,24 @@ export function AuthCard({
         <p className="type-sm mt-1 text-balance text-text-secondary">{text}</p>
       </div>
       {children}
-      <p className="type-sm mt-5 text-center text-text-secondary">
-        {footer.question && <>{footer.question} </>}
-        <Link
-          href={footer.href}
-          onClick={flip}
-          className={cn(
-            "rounded-sm text-primary-400 transition-colors duration-200 ease-out hover:text-primary-300",
-            footer.isNew
-              ? "inline-flex min-h-11 items-center gap-2 px-2"
-              : "underline",
-          )}
-        >
-          {footer.isNew && <AppIcon name="plus" className="size-5" />}
-          {footer.link}
-        </Link>
-      </p>
+      {footer && (
+        <p className="type-sm mt-5 text-center text-text-secondary">
+          {footer.question && <>{footer.question} </>}
+          <Link
+            href={footer.href}
+            onClick={flip}
+            className={cn(
+              "rounded-sm text-primary-400 transition-colors duration-200 ease-out hover:text-primary-300",
+              footer.isNew
+                ? "inline-flex min-h-11 items-center gap-2 px-2"
+                : "underline",
+            )}
+          >
+            {footer.isNew && <AppIcon name="plus" className="size-5" />}
+            {footer.link}
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

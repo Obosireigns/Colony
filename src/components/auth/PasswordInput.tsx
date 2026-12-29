@@ -22,7 +22,7 @@ export function PasswordInput(
         type="button"
         aria-label={isShown ? "Hide the password" : "Show the password"}
         onClick={() => setIsShown(!isShown)}
-        className="absolute right-1.5 bottom-[5px] flex size-11 cursor-pointer items-center justify-center rounded-md text-text-secondary transition-colors duration-200 ease-out hover:text-text-primary"
+        className="absolute top-8 right-1.5 flex size-11 cursor-pointer items-center justify-center rounded-md text-text-secondary transition-colors duration-200 ease-out hover:text-text-primary"
       >
         {isShown ? <EyeOffIcon /> : <EyeIcon />}
       </button>

@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import orbStill from "@/components/three/orb-still.webp";
+import { wasAppOpened } from "@/lib/account-store";
 import { cn } from "@/lib/cn";
 import { welcomeStore } from "@/lib/welcome-store";
 
@@ -83,7 +84,10 @@ export function AuthStage({ children }: { children: ReactNode }) {
       setLeaving(isEntering ? "all" : "form");
       await wait(PAGE_CHANGES - FORM_LEAVES);
     }
-    if (isEntering) welcomeStore.set(true);
+    if (isEntering) {
+      welcomeStore.set(pathname === "/signup/workspace" ? "new" : "back");
+      if (wasAppOpened()) return window.location.assign(href);
+    }
     router.push(href);
   }
 

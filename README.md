@@ -7,7 +7,7 @@ A project management and client workspace for founders and small teams, designed
 
 ## Good to know
 
-- There is no account and no database. Your changes stay in your own browser and last until you close the tab.
+- Accounts work, but there is no server or database for them. An account, its workspaces and what you do there stay in the browser they were made in. Of the password only a scrambled form (a salted hash) is kept, and nothing about the account is sent anywhere.
 - Napkin's AI is real. The brief and answers you give it are sent to Google's Gemini to write the plan, so leave private information out.
 - The projects, people, clients and quotes are made up.
 

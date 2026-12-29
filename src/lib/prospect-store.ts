@@ -13,6 +13,7 @@ import {
 import { findMember } from "@/data/team";
 import { placeItem, type Place } from "./board-places";
 import { newId } from "./new-id";
+import { hasWorkspace, workspaceScope } from "./account-store";
 import { createTabStore } from "./tab-store";
 
 export const NOTE_LENGTH = 500;
@@ -35,6 +36,8 @@ type Changes = Pick<Prospect, "status" | "rating" | "assigneeId" | "note">;
 /* The prospects as the user left them. Of the sample, only what can change is
    stored. */
 const store = createTabStore<Prospect[]>("colony-pipeline-v1", {
+  scope: workspaceScope,
+  isKept: hasWorkspace,
   read: withSample,
   write: (prospects) =>
     prospects.map(({ id, status, rating, assigneeId, note, ...rest }) => ({

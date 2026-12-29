@@ -31,7 +31,8 @@ const stateTones = {
 
 /* Before the browser knows the project, these keep the room for the list. */
 const placeholder: MemberLoad[] = members.map((member) => ({
-  member,
+  /* Only the browser knows the user's own name. */
+  member: { ...member, name: "Member" },
   open: [],
   overdue: 0,
   state: "Balanced",
