@@ -23,7 +23,7 @@ export function AuthForm({ mode }: { mode: "signup" | "signin" }) {
   const isSignUp = mode === "signup";
   const [password, setPassword] = useState("");
   const { isBusy, handleSubmit } = useSubmit(
-    isSignUp ? "/signup/workspace" : "/app/dashboard",
+    isSignUp ? "/signup/workspace" : "/signin/workspace",
     () => setPassword(""),
   );
 

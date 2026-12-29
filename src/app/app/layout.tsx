@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ShellNav, ShellNavFor } from "@/components/app/shell/ShellNav";
+import { TopPanels } from "@/components/app/shell/TopPanels";
 
 /** The frame around every /app page: the rail, the side menu and the page. */
 export default function AppLayout({ children }: LayoutProps<"/app">) {
@@ -24,6 +25,7 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
           {children}
         </main>
       </div>
+      <TopPanels />
     </>
   );
 }

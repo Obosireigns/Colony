@@ -2,14 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
+import { AppIcon } from "@/components/app/icons";
 import { Logo } from "@/components/ui/Logo";
+import { cn } from "@/lib/cn";
 import { useAuthStage } from "./AuthStage";
 
 interface AuthCardProps {
   title: string;
   text: string;
   /** The line under the form that leads to another one. */
-  footer: { question: string; link: string; href: string };
+  footer: {
+    question?: string;
+    link: string;
+    href: string;
+    /** Puts a plus before a link that makes something. */
+    isNew?: boolean;
+  };
   children: ReactNode;
 }
 
@@ -47,12 +55,18 @@ export function AuthCard({
       </div>
       {children}
       <p className="type-sm mt-5 text-center text-text-secondary">
-        {footer.question}{" "}
+        {footer.question && <>{footer.question} </>}
         <Link
           href={footer.href}
           onClick={flip}
-          className="rounded-sm text-primary-400 underline transition-colors duration-200 ease-out hover:text-primary-300"
+          className={cn(
+            "rounded-sm text-primary-400 transition-colors duration-200 ease-out hover:text-primary-300",
+            footer.isNew
+              ? "inline-flex min-h-11 items-center gap-2 px-2"
+              : "underline",
+          )}
         >
+          {footer.isNew && <AppIcon name="plus" className="size-5" />}
           {footer.link}
         </Link>
       </p>

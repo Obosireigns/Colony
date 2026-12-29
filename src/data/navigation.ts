@@ -1,7 +1,8 @@
 import type { AppIconName } from "@/components/app/icons";
+import type { TopPanelName } from "@/lib/top-panel-store";
 import { sampleProjectHref } from "./projects";
 
-/* Every menu in the app is built from this file. An item without an href has
+/* Every menu in the app is built from this file. An item without an href or a panel has
    no page yet, so it is shown dimmed and can't be opened. */
 
 export interface NavItem {
@@ -12,6 +13,8 @@ export interface NavItem {
   section?: string;
   /** Opens the project the workspace works on now. href is the sample one. */
   isCurrentProject?: boolean;
+  /** Opens a panel over the page instead of a page. */
+  panel?: TopPanelName;
   /** Titles that open underneath, like a folder. They have no pages. */
   children?: string[];
 }
@@ -68,7 +71,7 @@ export const areas: NavArea[] = [
       { label: "Tasks", icon: "tasks" },
       { label: "Recurring Tasks", icon: "recurring" },
       { label: "Timeline", icon: "timeline" },
-      { label: "Notifications", icon: "bell" },
+      { label: "Notifications", icon: "bell", panel: "notifications" },
       { label: "Trash", icon: "trash" },
     ],
   },

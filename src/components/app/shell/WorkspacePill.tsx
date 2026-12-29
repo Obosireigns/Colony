@@ -1,9 +1,12 @@
-import { Avatar } from "@/components/ui/Avatar";
-import { workspace } from "@/data/dashboard";
-import { cn } from "@/lib/cn";
+"use client";
 
-/** Which workspace this is. The demo has only one, so there is no arrow. */
+import { Avatar } from "@/components/ui/Avatar";
+import { cn } from "@/lib/cn";
+import { useWorkspaceName } from "@/lib/workspace-store";
+
+/** Which workspace this is: the one picked after signing in. */
 export function WorkspacePill({ className }: { className?: string }) {
+  const name = useWorkspaceName();
   return (
     <p
       className={cn(
@@ -11,8 +14,11 @@ export function WorkspacePill({ className }: { className?: string }) {
         className,
       )}
     >
-      <Avatar name={workspace.name} size="lg" decorative />
-      <span className="truncate">{workspace.name}</span>
+      <Avatar name={name} size="lg" decorative />
+      {/* A longer name is smaller, so more of it fits. */}
+      <span className={cn("truncate", name.length > 14 && "type-sm")}>
+        {name}
+      </span>
     </p>
   );
 }

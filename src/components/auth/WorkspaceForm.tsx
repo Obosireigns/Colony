@@ -5,6 +5,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { UploadIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/Input";
+import { WORKSPACE_LENGTH, workspaceStore } from "@/lib/workspace-store";
 import { SubmitButton } from "./SubmitButton";
 import { useSubmit } from "./use-submit";
 
@@ -16,21 +17,33 @@ interface Picture {
 
 /** Name the workspace and give it a logo. Both can be left empty. */
 export function WorkspaceForm() {
+  /* Read when the form is sent, so a name that was typed before the page was
+     ready counts too. */
+  const nameRef = useRef<HTMLInputElement>(null);
   const [logo, setLogo] = useState<Picture | null>(null);
-  const { isBusy, handleSubmit } = useSubmit("/app/dashboard", () =>
-    setLogo(null),
-  );
+  const { isBusy, handleSubmit } = useSubmit("/app/dashboard", () => {
+    if (nameRef.current) nameRef.current.value = "";
+    setLogo(null);
+  });
 
   return (
     <form
       noValidate
-      onSubmit={handleSubmit}
+      onSubmit={(event) => {
+        /* Kept in this browser tab only, to show it in the app. */
+        if (!isBusy) {
+          workspaceStore.set(nameRef.current?.value.trim() || null);
+        }
+        handleSubmit(event);
+      }}
       className="mt-4 flex flex-col gap-4"
     >
       <Input
         label="Workspace name"
         placeholder="Acme Studio"
         autoComplete="off"
+        maxLength={WORKSPACE_LENGTH}
+        ref={nameRef}
       />
       <LogoPicker logo={logo} onChange={setLogo} />
       <SubmitButton

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useAuthStage } from "./AuthStage";
 
 /** Any input continues: pressing the button only opens the next page. */
@@ -20,7 +20,7 @@ export function useSubmit(href: string, onLeave?: () => void) {
     [],
   );
 
-  function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: SyntheticEvent) {
     event.preventDefault();
     if (isBusy) return;
     setIsBusy(true);

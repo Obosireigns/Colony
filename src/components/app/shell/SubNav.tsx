@@ -6,6 +6,7 @@ import { AppIcon } from "@/components/app/icons";
 import { isCurrentItem, type NavArea, type NavItem } from "@/data/navigation";
 import { cn } from "@/lib/cn";
 import { useCurrentProject } from "@/lib/project-store";
+import { openTopPanel } from "@/lib/top-panel-store";
 import { Unavailable } from "./Unavailable";
 
 /* Rows are 60px high. On short windows they shrink, down to 44px, so the longest
@@ -53,7 +54,7 @@ function SubNavItem({
   pathname: string;
   onNavigate?: () => void;
 }) {
-  const { label, icon, children } = item;
+  const { label, icon, children, panel } = item;
   const project = useCurrentProject();
   const href =
     item.isCurrentProject && project
@@ -61,6 +62,28 @@ function SubNavItem({
       : item.href;
 
   if (children) return <Folder {...item} titles={children} />;
+
+  if (panel) {
+    return (
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => {
+          /* First the menu goes, so the panel is the only window. */
+          onNavigate?.();
+          openTopPanel(panel);
+        }}
+        className={cn(
+          row,
+          usable,
+          "cursor-pointer text-text-secondary hover:bg-surface-1 hover:text-text-primary",
+        )}
+      >
+        <AppIcon name={icon} />
+        {label}
+      </button>
+    );
+  }
 
   if (!href) {
     return (

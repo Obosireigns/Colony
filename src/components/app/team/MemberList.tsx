@@ -158,6 +158,8 @@ function MemberRow({
     /* Who gets more or less work glides to a new place in the list. The index
        keeps it still when only something above the list changes. */
     <motion.li
+      id={`member-${member.id}`}
+      className="scroll-mt-40"
       layout="position"
       layoutDependency={index}
       transition={{ duration: reduceMotion ? 0 : 0.4, ease: "easeOut" }}
