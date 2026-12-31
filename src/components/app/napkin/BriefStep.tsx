@@ -102,7 +102,7 @@ export function BriefStep({
             onChange={(event) => write(event.target.value)}
             onKeyDown={handleKeyDown}
             aria-describedby={`${id}-hint`}
-            placeholder="A rebrand for a coffee roastery launching in six weeks. Needs a new mark, packaging, and a site..."
+            placeholder="We need a website for our product: a homepage, sign up and a pricing page. Launch in four weeks..."
             className="type-base mt-4 block field-sizing-content max-h-[45svh] min-h-33 w-full resize-none outline-none placeholder:text-text-secondary"
           />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-dashed border-border-strong pt-4">
